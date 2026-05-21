@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Response Helper"
+  short_description: "Turn reviewer comments into response letters and revision plans."
+  default_prompt: "Parse reviewer comments, draft a response letter, and produce a revision checklist from the user-provided comments and manuscript context."
