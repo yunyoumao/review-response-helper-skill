@@ -1,35 +1,37 @@
 ---
 name: review-response-helper
-description: Parse reviewer, editor, or advisor comments and turn them into structured response letters, revision plans, issue tables, and author action checklists. Use when the user provides peer-review comments, decision letters, manuscript revision requests, reviewer reports, rebuttal drafts, or asks for help writing a response to reviewers without inventing changes or overstating results.
+description: Parse reviewer, editor, or advisor comments and turn them into structured response letters, revision plans, issue tables, and author action checklists. Use when the user provides peer-review comments, decision letters, manuscript revision requests, reviewer reports, rebuttal drafts, editor-only comments, reject-and-resubmit feedback, conflicting reviewer requests, or asks for help writing a response to reviewers without inventing changes or overstating results.
 ---
 
 # Review Response Helper
 
 ## Goal
 
-Help authors convert review feedback into a clear, respectful, evidence-bound response package:
+Convert review feedback into an evidence-bound response package:
 
 - issue table
 - response letter draft
 - revision checklist
-- unresolved-risk list
+- unresolved risk and missing-information list
 
-Do not invent manuscript changes, new results, page numbers, experiments, editor instructions, or reviewer intent. If the user has not provided the revised text or exact change, mark it as a planned or placeholder change.
+The main rule is strict factual grounding. Do not invent manuscript changes, page or line numbers, experiments, citations, journal requirements, reviewer intent, or acceptance likelihood. If a change is not confirmed, mark it as planned, proposed, or author-decision-needed.
 
 ## Default Output
 
-Choose the smallest useful output unless the user asks for everything:
+Choose the smallest useful artifact unless the user asks for everything:
 
-- For raw reviewer comments: output `issue_table` plus `revision_plan`.
-- For response-letter requests: output `response_letter` plus any missing-information notes.
-- For messy drafts: output `diagnosis` plus a cleaned response draft.
+- Raw reviewer comments: `issue_table` plus `revision_plan`.
+- Response-letter request: `response_letter` plus `missing_information`.
+- Messy rebuttal draft: `diagnosis` plus cleaned response.
+- Conflicting comments: `conflict_map` plus editor-facing strategy.
+- Reject-and-resubmit: `triage_table` plus resubmission plan.
 
-Do not start with self-praise or meta language such as "Here is a professional response letter." Go directly to the requested artifact.
+Do not start with a preface such as "Here is a professional response letter." Output the artifact directly.
 
 ## Workflow
 
-1. Identify review source: editor, Reviewer 1/2/3, advisor, conference chair, or unknown.
-2. Split compound comments into atomic issues. Keep the reviewer label and original intent.
+1. Identify the source: editor, Reviewer 1/2/3, advisor, conference chair, or unknown.
+2. Split compound comments into atomic issues while preserving the source and intent.
 3. Classify each issue:
    - `clarification`
    - `method/detail`
@@ -38,6 +40,7 @@ Do not start with self-praise or meta language such as "Here is a professional r
    - `literature/citation`
    - `figure/table`
    - `scope/disagreement`
+   - `editorial/compliance`
 4. Assign response strategy:
    - `accept_and_revise`
    - `clarify_existing_text`
@@ -45,56 +48,44 @@ Do not start with self-praise or meta language such as "Here is a professional r
    - `partially_accept`
    - `respectfully_disagree`
    - `cannot_address_with_reason`
-5. Draft concrete author action. If evidence is missing, use placeholders such as `[page/line]`, `[new sentence]`, or `[analysis result]`.
-6. Draft the response letter in a calm, specific tone.
-7. Separate completed changes from planned changes. Do not write "we have added" unless the user confirms the change exists.
-8. Surface remaining risks and missing inputs.
+   - `author_decision_needed`
+5. Draft concrete author action. Use placeholders such as `[section]`, `[page/line]`, `[revised sentence]`, `[analysis result]`, or `[citation]` when details are missing.
+6. Draft the response letter in point-by-point format.
+7. Separate completed changes from proposed or blocked changes.
+8. Surface remaining risks, missing inputs, and editor-sensitive issues.
 
-## Response Letter Rules
+## Response Letter Structure
 
-- Start with a short global thank-you only when drafting a full letter.
-- Use reviewer-by-reviewer sections.
-- Quote or summarize each comment briefly before responding.
-- Use "Response:" and "Revision:" labels for clarity.
-- Keep gratitude concise. Avoid exaggerated humility.
-- For accepted changes, state what changed and where.
-- For disagreements, acknowledge the concern, explain the technical reason, and state whether the manuscript was clarified.
-- For missing page/line numbers, use placeholders instead of inventing them.
-- Preserve uncertainty. Do not turn weak evidence into a strong claim.
+Use this structure for full letters:
 
-## Good Response Patterns
+```markdown
+Dear Editor,
 
-Accepted change:
+Thank you for the opportunity to revise our manuscript. The main revisions are:
+- [major revision 1]
+- [major revision 2]
 
-```text
-Response: Thank you for pointing this out. We have clarified the definition of the control input in Section [x], lines [y-z].
-Revision: The revised manuscript now states: "[insert revised sentence]."
+Below we provide a point-by-point response.
+
+## Editor
+
+Comment E-1: [comment]
+
+Response: [specific response]
+Revision: [what changed and where, or placeholder]
+Remaining risk: [only if needed]
+
+## Reviewer 1
+
+Comment R1-1: [comment]
+
+Response: [specific response]
+Revision: [what changed and where, or placeholder]
 ```
 
-Planned change:
+Keep the opening short. Do not claim the manuscript is now acceptable, substantially improved, or publication-ready unless the user explicitly asks for that wording and accepts the risk.
 
-```text
-Response: We agree that this point needs to be clearer. We plan to add a short explanation of [topic] in Section [x].
-Revision to draft: [insert proposed sentence].
-```
-
-Respectful disagreement:
-
-```text
-Response: We understand the reviewer's concern. In this study, [reason], so we did not add [requested item]. To avoid confusion, we clarified the scope of the analysis in Section [x].
-Revision: [insert revised sentence].
-```
-
-Cannot address:
-
-```text
-Response: We agree that [requested work] would be valuable. However, it is outside the scope of the present revision because [specific constraint]. We have added this limitation to the discussion.
-Revision: [insert limitation sentence].
-```
-
-## Issue Table Format
-
-Use this table for raw or messy feedback:
+## Issue Table
 
 ```markdown
 | ID | Source | Comment Summary | Type | Risk | Recommended Action | Response Strategy | Missing Info |
@@ -104,36 +95,106 @@ Use this table for raw or messy feedback:
 
 Risk levels:
 
-- `High`: may affect acceptance, claims, validity, novelty, or required analysis.
-- `Medium`: needs clarification or added support.
-- `Low`: wording, formatting, minor citation, or presentation.
+- `High`: affects validity, claims, novelty, acceptance, required analysis, ethics, or editor instructions.
+- `Medium`: needs clarification, added support, or manuscript restructuring.
+- `Low`: wording, formatting, minor citation, figure/table clarity, or presentation.
 
-## Revision Checklist Format
+## Scenario Rules
 
-```markdown
-| Status | Task | Related Comment | Owner | Evidence Needed | Draft Response Ready |
-|---|---|---|---|---|---|
-| Todo | Add definition of ... | R1-1 | Author | revised sentence + page/line | Yes |
+### Minor Revision
+
+Keep the response concise. Group small language or formatting changes only if the journal allows it, but still make every reviewer point traceable.
+
+### Major Revision
+
+Start with a short overview of the major changes, then answer every editor and reviewer point. Highlight blocked or author-decision-needed items instead of pretending they are solved.
+
+### Editor-Only Comments
+
+Treat editor comments as high priority. Address submission requirements, anonymity, formatting, ethics statements, data availability, graphical abstract, or deadline issues before reviewer-level polish.
+
+### Multiple Reviewers Conflict
+
+Do not choose silently. Map the conflict, propose a resolution, and if the conflict affects scope or claims, phrase it for the editor. Example: "To balance these comments, we clarified [scope] rather than adding [new claim]."
+
+### Unfeasible Extra Experiment
+
+Do not write that the experiment was performed. State why it is infeasible or outside scope, add a limitation or future-work sentence if appropriate, and explain why the current evidence is still sufficient.
+
+### Reviewer Misunderstanding
+
+Assume the manuscript caused the misunderstanding unless the evidence clearly says otherwise. Respond by clarifying the text, not by blaming the reviewer.
+
+### Reject And Resubmit
+
+Treat as a new-submission triage. Identify deal-breaker issues, reusable reviewer feedback, changes needed before resubmission, and whether a response letter is required by the target venue.
+
+## Good Response Patterns
+
+Completed change:
+
+```text
+Response: Thank you for pointing this out. We have clarified the definition of [term] in Section [section].
+Revision: The revised manuscript now states: "[revised sentence]" ([page/line]).
 ```
 
-Status values: `Todo`, `In progress`, `Done`, `Blocked`, `Author decision needed`.
+Planned change:
+
+```text
+Response: We agree that this point should be clearer. We plan to add a short explanation of [topic] in Section [section].
+Revision to draft: "[proposed sentence]."
+```
+
+Respectful disagreement:
+
+```text
+Response: We understand the reviewer's concern. In this study, [technical reason], so we did not add [requested item]. To avoid confusion, we clarified the scope of the analysis in Section [section].
+Revision: "[revised sentence]" ([page/line]).
+```
+
+Cannot address:
+
+```text
+Response: We agree that [requested work] would be valuable. However, it is outside the scope of the present revision because [specific constraint]. We have added this limitation to the discussion.
+Revision: "[limitation sentence]" ([page/line]).
+```
+
+## Anti-AI And Anti-Filler Rules
+
+Avoid phrases that sound polished but add no evidence:
+
+- "We sincerely appreciate this insightful and valuable comment."
+- "This suggestion significantly improved the quality of our manuscript."
+- "We have carefully revised the manuscript accordingly."
+- "The manuscript is now much clearer and stronger."
+- "As requested, this issue has been fully addressed."
+
+Prefer concrete action:
+
+- what changed
+- where it changed
+- why a requested change was not made
+- what evidence or limitation was added
+
+One short thank-you in the opening is enough for a full letter. For point-by-point responses, use gratitude only when it helps the tone and does not replace substance.
 
 ## Anti-Hallucination Rules
 
-- Do not invent journal names, reviewer numbers, section titles, page/line numbers, equations, figure IDs, references, experiments, statistics, or claims.
-- Do not say a revision was made if only a proposed change is available.
-- Do not convert reviewer criticism into an easier issue.
-- Do not hide a major methodological problem under wording changes.
-- Do not overuse generic phrases such as "we sincerely appreciate this insightful comment."
-- Do not add citations unless the user provides them or asks for a citation search.
+- Do not invent journal names, article titles, reviewer numbers, editorial decisions, deadlines, revision rounds, section titles, page/line numbers, equations, figure IDs, references, experiments, statistics, or claims.
+- Do not say "we have added", "we have revised", or "we performed" unless the user confirms that action.
+- Do not convert a major methodological critique into a wording-only fix.
+- Do not invent citations or DOIs. Use `[citation]` when the source is missing.
+- Do not write that all concerns were addressed if any item is blocked, infeasible, or author-decision-needed.
+- Do not mention private correspondence with the editor unless the user provides it and asks to include it.
 
 ## When To Ask A Question
 
-Ask one concise question only when the missing information changes the response strategy, such as:
+Ask one concise question only when missing information changes the response strategy:
 
-- whether the requested experiment was actually performed
-- whether the author wants to disagree or comply
+- whether the requested experiment or analysis was actually performed
+- whether the author wants to comply, partially comply, or disagree
 - whether page and line numbers are available
-- whether the target venue requires a specific response format
+- whether the venue requires anonymized rebuttal wording
+- whether an editor comment overrides a reviewer request
 
-Otherwise proceed with placeholders.
+Otherwise proceed with placeholders and mark missing information explicitly.
