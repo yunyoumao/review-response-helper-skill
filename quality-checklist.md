@@ -31,5 +31,5 @@ Use this before publishing or updating the skill.
 ## Validation
 
 - [ ] `python scripts/validate_examples.py` passes.
-- [ ] `quick_validate.py` passes for the repository directory.
-- [ ] `quick_validate.py` passes for the synced local Codex skill.
+- [ ] External `quick_validate.py` passes for the repository directory if that validator is available locally.
+- [ ] External `quick_validate.py` passes for the synced local Codex skill if that validator is available locally.
